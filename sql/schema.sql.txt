@@ -1,0 +1,90 @@
+-- =====================================================
+-- Schéma : application de location de voitures
+-- MySQL 8 - exécuter AVANT data.sql
+-- =====================================================
+
+DROP TABLE IF EXISTS location;
+DROP TABLE IF EXISTS vehicule;
+DROP TABLE IF EXISTS client;
+DROP TABLE IF EXISTS utilisateur;
+DROP TABLE IF EXISTS categorie;
+
+CREATE TABLE categorie (
+    id_categorie   INT            NOT NULL AUTO_INCREMENT,
+    libelle        VARCHAR(50)    NOT NULL,
+    prix_base_jour DECIMAL(8,2)   NOT NULL,
+    CONSTRAINT pk_categorie PRIMARY KEY (id_categorie),
+    CONSTRAINT uq_categorie_libelle UNIQUE (libelle),
+    CONSTRAINT ck_categorie_prix CHECK (prix_base_jour >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE utilisateur (
+    id_utilisateur  INT           NOT NULL AUTO_INCREMENT,
+    nom_utilisateur VARCHAR(50)   NOT NULL,
+    mot_de_passe    VARCHAR(255)  NOT NULL,
+    role            VARCHAR(20)   NOT NULL,
+    CONSTRAINT pk_utilisateur PRIMARY KEY (id_utilisateur),
+    CONSTRAINT uq_utilisateur_nom UNIQUE (nom_utilisateur),
+    CONSTRAINT ck_utilisateur_role CHECK (role IN ('ADMIN', 'EMPLOYE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE client (
+    id_client     INT           NOT NULL AUTO_INCREMENT,
+    nom           VARCHAR(50)   NOT NULL,
+    prenom        VARCHAR(50)   NOT NULL,
+    cin           VARCHAR(20)   NOT NULL,
+    numero_permis VARCHAR(30)   NOT NULL,
+    telephone     VARCHAR(20)   NOT NULL,
+    email         VARCHAR(100)  NULL,
+    adresse       VARCHAR(255)  NULL,
+    CONSTRAINT pk_client PRIMARY KEY (id_client),
+    CONSTRAINT uq_client_cin UNIQUE (cin),
+    CONSTRAINT uq_client_permis UNIQUE (numero_permis)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE vehicule (
+    id_vehicule     INT           NOT NULL AUTO_INCREMENT,
+    immatriculation VARCHAR(20)   NOT NULL,
+    marque          VARCHAR(50)   NOT NULL,
+    modele          VARCHAR(50)   NOT NULL,
+    annee           SMALLINT      NOT NULL,
+    carburant       VARCHAR(20)   NOT NULL,
+    kilometrage     INT           NOT NULL DEFAULT 0,
+    prix_jour       DECIMAL(8,2)  NOT NULL,
+    statut          VARCHAR(20)   NOT NULL DEFAULT 'DISPONIBLE',
+    id_categorie    INT           NOT NULL,
+    CONSTRAINT pk_vehicule PRIMARY KEY (id_vehicule),
+    CONSTRAINT uq_vehicule_immat UNIQUE (immatriculation),
+    CONSTRAINT fk_vehicule_categorie FOREIGN KEY (id_categorie)
+        REFERENCES categorie (id_categorie),
+    CONSTRAINT ck_vehicule_annee CHECK (annee >= 1990),
+    CONSTRAINT ck_vehicule_km CHECK (kilometrage >= 0),
+    CONSTRAINT ck_vehicule_prix CHECK (prix_jour > 0),
+    CONSTRAINT ck_vehicule_carburant CHECK (carburant IN ('ESSENCE', 'DIESEL', 'HYBRIDE', 'ELECTRIQUE')),
+    CONSTRAINT ck_vehicule_statut CHECK (statut IN ('DISPONIBLE', 'MAINTENANCE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE location (
+    id_location    INT            NOT NULL AUTO_INCREMENT,
+    date_debut     DATE           NOT NULL,
+    date_fin       DATE           NOT NULL,
+    prix_total     DECIMAL(10,2)  NOT NULL,
+    statut         VARCHAR(20)    NOT NULL DEFAULT 'EN_COURS',
+    id_vehicule    INT            NOT NULL,
+    id_client      INT            NOT NULL,
+    id_utilisateur INT            NOT NULL,
+    CONSTRAINT pk_location PRIMARY KEY (id_location),
+    CONSTRAINT fk_location_vehicule FOREIGN KEY (id_vehicule)
+        REFERENCES vehicule (id_vehicule),
+    CONSTRAINT fk_location_client FOREIGN KEY (id_client)
+        REFERENCES client (id_client),
+    CONSTRAINT fk_location_utilisateur FOREIGN KEY (id_utilisateur)
+        REFERENCES utilisateur (id_utilisateur),
+    CONSTRAINT ck_location_dates CHECK (date_fin >= date_debut),
+    CONSTRAINT ck_location_prix CHECK (prix_total >= 0),
+    CONSTRAINT ck_location_statut CHECK (statut IN ('EN_COURS', 'TERMINEE', 'ANNULEE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_vehicule_categorie ON vehicule (id_categorie);
+CREATE INDEX idx_location_vehicule_dates ON location (id_vehicule, date_debut, date_fin);
+CREATE INDEX idx_location_client ON location (id_client);
