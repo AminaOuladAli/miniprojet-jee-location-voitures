@@ -20,9 +20,9 @@ out/
 .idea/
 *.iml
 
-# OS
+# Configuration locale (mot de passe de la base)
+db.properties
+
+# Système
 .DS_Store
 Thumbs.db
-
-# Configuration locale (mots de passe)
-src/main/resources/db.properties
