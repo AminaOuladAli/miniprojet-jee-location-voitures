@@ -4,12 +4,12 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.Properties;
 
-public final class SourceDeDonnees {
+public final class MotDePasseUtil {
 
     private static final int TAILLE_MAX_POOL = 10;
     private static final int CONNEXIONS_INACTIVES_MIN = 2;
 
-    private SourceDeDonnees() {
+    private MotDePasseUtil() {
     }
 
     public static HikariDataSource creer(Properties proprietes) {
