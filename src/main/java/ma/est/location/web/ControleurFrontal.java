@@ -1,23 +1,11 @@
 package ma.est.location.web;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import java.io.IOException;
-import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 @WebServlet(name = "ControleurFrontal", urlPatterns = "/app/*")
 public class ControleurFrontal extends HttpServlet {
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(ControleurFrontal.class);
     private static final String RACINE_APPLICATION = "/app";
     private static final String RACINE_VUES = "/WEB-INF/views/";
-    private static final String[] MESSAGES_FLASH = {"messageSucces", "messageErreur"};
 
     private Map<String, Commande> routes;
 
@@ -43,6 +31,9 @@ public class ControleurFrontal extends HttpServlet {
         String resultat;
         try {
             resultat = commande.executer(requete, reponse);
+        } catch (RessourceIntrouvableException e) {
+            reponse.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
         } catch (RuntimeException e) {
             JOURNAL.error("Erreur pendant {} {}", requete.getMethod(), chemin, e);
             reponse.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
@@ -62,7 +53,7 @@ public class ControleurFrontal extends HttpServlet {
         if (session == null) {
             return;
         }
-        for (String cle : MESSAGES_FLASH) {
+        for (String cle : MessagesFlash.CLES) {
             Object message = session.getAttribute(cle);
             if (message != null) {
                 requete.setAttribute(cle, message);
