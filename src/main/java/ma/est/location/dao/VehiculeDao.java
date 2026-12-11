@@ -15,4 +15,9 @@ public interface VehiculeDao {
     void modifier(Vehicule vehicule);
 
     void supprimer(int id);
+    Optional<Vehicule> verrouillerParId(int id);
+
+    void modifierKilometrage(int id, int kilometrage);
+
+    int compterLocationsEnCours(int id);
 }

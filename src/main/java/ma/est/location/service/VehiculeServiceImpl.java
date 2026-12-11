@@ -51,8 +51,12 @@ public class VehiculeServiceImpl implements VehiculeService {
 
     @Override
     public void supprimer(int id) {
+        if (vehiculeDao.compterLocationsEnCours(id) > 0) {
+            throw new RegleMetierException("Ce véhicule a des locations en cours : suppression impossible.");
+        }
         if (vehiculeDao.compterLocations(id) > 0) {
-            throw new RegleMetierException("Ce véhicule est associé à des locations : suppression impossible.");
+            throw new RegleMetierException(
+                    "Ce véhicule a un historique de locations : suppression impossible, l'historique est conservé.");
         }
         vehiculeDao.supprimer(id);
     }

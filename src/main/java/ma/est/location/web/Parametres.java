@@ -50,4 +50,15 @@ public final class Parametres {
             return null;
         }
     }
+    public static LocalDate dateOuNull(HttpServletRequest requete, String nom) {
+        String valeur = texte(requete, nom);
+        if (valeur == null) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(valeur);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
 }

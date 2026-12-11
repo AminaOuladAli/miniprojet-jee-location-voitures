@@ -37,6 +37,10 @@ public class InitialiseurApplication implements ServletContextListener {
         AuthentificationService authentificationService = new AuthentificationServiceImpl(utilisateurDao);
         ClientDao clientDao = new ClientDaoJdbc(sourceDeDonnees);
         ClientService clientService = new ClientServiceImpl(clientDao);
+        GestionnaireTransaction transaction = new GestionnaireTransactionJdbc(sourceDeDonnees);
+        LocationDao locationDao = new LocationDaoJdbc(sourceDeDonnees);
+        LocationService locationService =
+                new LocationServiceImpl(locationDao, vehiculeDao, clientDao, transaction);
 
         Map<String, Commande> routes = new HashMap<>();
         routes.put("GET /", (requete, reponse) -> Commande.rediriger("/dashboard"));
@@ -56,6 +60,14 @@ public class InitialiseurApplication implements ServletContextListener {
         routes.put("GET /clients/formulaire", new ClientFormulaireCommande(clientService));
         routes.put("POST /clients/enregistrer", new ClientEnregistrerCommande(clientService));
         routes.put("POST /clients/supprimer", new ClientSupprimerCommande(clientService));
+        routes.put("GET /locations", new LocationListeCommande(locationService));
+        routes.put("GET /locations/formulaire",
+                new LocationFormulaireCommande(locationService, clientService, vehiculeService));
+        routes.put("POST /locations/enregistrer",
+                new LocationEnregistrerCommande(locationService, clientService, vehiculeService));
+        routes.put("POST /locations/cloturer", new LocationCloturerCommande(locationService));
+        routes.put("POST /locations/annuler", new LocationAnnulerCommande(locationService));
+        routes.put("GET /clients/fiche", new ClientFicheCommande(clientService, locationService));
 
         evenement.getServletContext().setAttribute(ATTRIBUT_ROUTES, routes);
         JOURNAL.info("Application initialisée : {} routes enregistrées", routes.size());

@@ -45,8 +45,12 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public void supprimer(int id) {
+        if (clientDao.compterLocationsEnCours(id) > 0) {
+            throw new RegleMetierException("Ce client a des locations en cours : suppression impossible.");
+        }
         if (clientDao.compterLocations(id) > 0) {
-            throw new RegleMetierException("Ce client a des locations enregistrées : suppression impossible.");
+            throw new RegleMetierException(
+                    "Ce client a un historique de locations : suppression impossible, l'historique est conservé.");
         }
         clientDao.supprimer(id);
     }

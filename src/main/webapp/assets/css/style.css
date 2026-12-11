@@ -70,4 +70,6 @@ body {
 @media (max-width: 768px) {
   .app { flex-direction: column; }
   .menu { width: 100%; }
+  .nav-pills .nav-link { color: var(--principale); }
+.nav-pills .nav-link.active { background: var(--principale); color: #fff; }
 }

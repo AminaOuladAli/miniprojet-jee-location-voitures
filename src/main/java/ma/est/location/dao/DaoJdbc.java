@@ -7,6 +7,11 @@ public abstract class DaoJdbc {
         T convertir(ResultSet resultat) throws SQLException;
     }
 
+    @FunctionalInterface
+    private interface TravailSql<T> {
+        T executer(Connection connexion) throws SQLException;
+    }
+
     private final DataSource sourceDeDonnees;
 
     protected DaoJdbc(DataSource sourceDeDonnees) {
@@ -14,19 +19,18 @@ public abstract class DaoJdbc {
     }
 
     protected <T> List<T> lister(String sql, Convertisseur<T> convertisseur, Object... parametres) {
-        try (Connection connexion = sourceDeDonnees.getConnection();
-             PreparedStatement requete = connexion.prepareStatement(sql)) {
-            renseigner(requete, parametres);
-            try (ResultSet resultat = requete.executeQuery()) {
-                List<T> elements = new ArrayList<>();
-                while (resultat.next()) {
-                    elements.add(convertisseur.convertir(resultat));
+        return avecConnexion(sql, connexion -> {
+            try (PreparedStatement requete = connexion.prepareStatement(sql)) {
+                renseigner(requete, parametres);
+                try (ResultSet resultat = requete.executeQuery()) {
+                    List<T> elements = new ArrayList<>();
+                    while (resultat.next()) {
+                        elements.add(convertisseur.convertir(resultat));
+                    }
+                    return elements;
                 }
-                return elements;
             }
-        } catch (SQLException e) {
-            throw new AccesDonneesException("Échec de la requête : " + sql, e);
-        }
+        });
     }
 
     protected <T> Optional<T> trouver(String sql, Convertisseur<T> convertisseur, Object... parametres) {
@@ -41,11 +45,24 @@ public abstract class DaoJdbc {
         return compter(sql, parametres) > 0;
     }
 
-    protected void executer(String sql, Object... parametres) {
-        try (Connection connexion = sourceDeDonnees.getConnection();
-             PreparedStatement requete = connexion.prepareStatement(sql)) {
-            renseigner(requete, parametres);
-            requete.executeUpdate();
+    protected int executer(String sql, Object... parametres) {
+        return avecConnexion(sql, connexion -> {
+            try (PreparedStatement requete = connexion.prepareStatement(sql)) {
+                renseigner(requete, parametres);
+                return requete.executeUpdate();
+            }
+        });
+    }
+
+    private <T> T avecConnexion(String sql, TravailSql<T> travail) {
+        try {
+            Connection connexionTransaction = GestionnaireTransactionJdbc.connexionEnCours();
+            if (connexionTransaction != null) {
+                return travail.executer(connexionTransaction);
+            }
+            try (Connection connexion = sourceDeDonnees.getConnection()) {
+                return travail.executer(connexion);
+            }
         } catch (SQLException e) {
             throw new AccesDonneesException("Échec de la requête : " + sql, e);
         }

@@ -28,6 +28,13 @@ public class ClientDaoJdbc extends DaoJdbc implements ClientDao {
     public List<Client> trouverTous() {
         return lister(SQL_TROUVER_TOUS, ClientDaoJdbc::convertir);
     }
+    private static final String SQL_COMPTER_LOCATIONS_EN_COURS =
+            "SELECT COUNT(*) FROM location WHERE id_client = ? AND statut = ?";
+
+    @Override
+    public int compterLocationsEnCours(int id) {
+        return compter(SQL_COMPTER_LOCATIONS_EN_COURS, id, StatutLocation.EN_COURS.name());
+    }
 
     @Override
     public Optional<Client> trouverParId(int id) {

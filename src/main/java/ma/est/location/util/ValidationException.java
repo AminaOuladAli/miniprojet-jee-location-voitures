@@ -12,4 +12,11 @@ public class ValidationException extends RuntimeException {
     public Map<String, String> getErreurs() {
         return erreurs;
     }
+    public ValidationException(String champ, String message) {
+        this(Map.of(champ, message));
+    }
+
+    public String getPremierMessage() {
+        return erreurs.values().iterator().next();
+    }
 }

@@ -17,4 +17,5 @@ public interface ClientDao {
     void modifier(Client client);
 
     void supprimer(int id);
+    int compterLocationsEnCours(int id);
 }

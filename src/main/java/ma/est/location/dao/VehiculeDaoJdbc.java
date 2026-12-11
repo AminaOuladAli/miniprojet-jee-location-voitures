@@ -4,7 +4,9 @@ public class VehiculeDaoJdbc extends DaoJdbc implements VehiculeDao {
 
     private static final String SQL_SELECT =
             "SELECT v.id_vehicule, v.immatriculation, v.marque, v.modele, v.annee, v.carburant, "
-            + "v.kilometrage, v.prix_jour, v.statut, v.id_categorie, c.libelle AS libelle_categorie "
+            + "v.kilometrage, v.prix_jour, v.statut, v.id_categorie, c.libelle AS libelle_categorie, "
+            + "EXISTS (SELECT 1 FROM location l WHERE l.id_vehicule = v.id_vehicule "
+            + "AND l.statut = 'EN_COURS' AND CURRENT_DATE BETWEEN l.date_debut AND l.date_fin) AS loue "
             + "FROM vehicule v JOIN categorie c ON c.id_categorie = v.id_categorie";
     private static final String SQL_TROUVER_PAR_ID = SQL_SELECT + " WHERE v.id_vehicule = ?";
     private static final String SQL_EXISTE_IMMATRICULATION =
@@ -18,6 +20,11 @@ public class VehiculeDaoJdbc extends DaoJdbc implements VehiculeDao {
             "UPDATE vehicule SET immatriculation = ?, marque = ?, modele = ?, annee = ?, carburant = ?, "
             + "kilometrage = ?, prix_jour = ?, statut = ?, id_categorie = ? WHERE id_vehicule = ?";
     private static final String SQL_SUPPRIMER = "DELETE FROM vehicule WHERE id_vehicule = ?";
+    private static final String SQL_VERROUILLER = SQL_TROUVER_PAR_ID + " FOR UPDATE OF v";
+    private static final String SQL_MODIFIER_KILOMETRAGE =
+            "UPDATE vehicule SET kilometrage = ? WHERE id_vehicule = ?";
+    private static final String SQL_COMPTER_LOCATIONS_EN_COURS =
+            "SELECT COUNT(*) FROM location WHERE id_vehicule = ? AND statut = ?";
 
     public VehiculeDaoJdbc(DataSource sourceDeDonnees) {
         super(sourceDeDonnees);
@@ -76,6 +83,20 @@ public class VehiculeDaoJdbc extends DaoJdbc implements VehiculeDao {
                 v.getCarburant().name(), v.getKilometrage(), v.getPrixJour(), v.getStatut().name(),
                 v.getIdCategorie(), v.getId());
     }
+    @Override
+    public Optional<Vehicule> verrouillerParId(int id) {
+        return trouver(SQL_VERROUILLER, VehiculeDaoJdbc::convertir, id);
+    }
+
+    @Override
+    public void modifierKilometrage(int id, int kilometrage) {
+        executer(SQL_MODIFIER_KILOMETRAGE, kilometrage, id);
+    }
+
+    @Override
+    public int compterLocationsEnCours(int id) {
+        return compter(SQL_COMPTER_LOCATIONS_EN_COURS, id, StatutLocation.EN_COURS.name());
+    }
 
     @Override
     public void supprimer(int id) {
@@ -95,6 +116,7 @@ public class VehiculeDaoJdbc extends DaoJdbc implements VehiculeDao {
         vehicule.setStatut(StatutVehicule.valueOf(resultat.getString("statut")));
         vehicule.setIdCategorie(resultat.getInt("id_categorie"));
         vehicule.setLibelleCategorie(resultat.getString("libelle_categorie"));
+        vehicule.setLoue(resultat.getBoolean("loue"));
         return vehicule;
     }
 }
