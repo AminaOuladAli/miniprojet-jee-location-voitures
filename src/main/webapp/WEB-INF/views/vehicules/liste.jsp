@@ -78,13 +78,19 @@
           <td><c:out value="${v.libelleCategorie}"/></td>
           <td><span class="badge text-bg-${v.statut.couleur}"><c:out value="${v.statut.libelle}"/></span></td>
           <c:if test="${admin}">
-            <td class="text-end text-nowrap">
-              <a class="btn btn-sm btn-outline-primary" title="Modifier"
-                 href="${pageContext.request.contextPath}/app/vehicules/formulaire?id=${v.id}"><i class="bi bi-pencil"></i></a>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Supprimer"
-                      data-bs-toggle="modal" data-bs-target="#modalSuppression"
-                      data-id="${v.id}" data-nom="<c:out value='${v.immatriculation}'/>"><i class="bi bi-trash"></i></button>
-            </td>
+            <td>
+            <c:choose>
+              <c:when test="${v.statut == 'MAINTENANCE'}">
+                <span class="badge text-bg-warning">Maintenance</span>
+              </c:when>
+              <c:when test="${v.loue}">
+                <span class="badge text-bg-primary">Loué</span>
+              </c:when>
+              <c:otherwise>
+                <span class="badge text-bg-success">Disponible</span>
+              </c:otherwise>
+            </c:choose>
+          </td>
           </c:if>
         </tr>
       </c:forEach>

@@ -70,6 +70,36 @@ body {
 @media (max-width: 768px) {
   .app { flex-direction: column; }
   .menu { width: 100%; }
+<<<<<<< HEAD
   .nav-pills .nav-link { color: var(--principale); }
 .nav-pills .nav-link.active { background: var(--principale); color: #fff; }
 }
+=======
+}
+
+.btn-principal { background: var(--principale); border-color: var(--principale); color: #fff; }
+.btn-principal:hover { background: #162c47; border-color: #162c47; color: #fff; }
+
+.app-utilisateur { display: flex; align-items: center; gap: .6rem; }
+
+.table thead th {
+  color: #6b7280;
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.formulaire { max-width: 800px; }
+
+.page-connexion {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--principale), #2d5a8c);
+}
+.connexion-carte { width: 100%; max-width: 400px; }
+.connexion-logo { font-size: 3rem; color: var(--accent); }
+>>>>>>> b3eaa32d24080e084b4fdd06f8a9a41a2d9e7e82
