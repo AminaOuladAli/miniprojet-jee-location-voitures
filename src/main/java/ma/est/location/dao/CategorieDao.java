@@ -1,9 +1,18 @@
 package ma.est.location.dao;
 
-import java.util.List;
-import ma.est.location.model.Categorie;
-
 public interface CategorieDao {
 
     List<Categorie> trouverTous();
+
+    Optional<Categorie> trouverParId(int id);
+
+    boolean existeLibelle(String libelle, int idExclu);
+
+    int compterVehicules(int id);
+
+    void inserer(Categorie categorie);
+
+    void modifier(Categorie categorie);
+
+    void supprimer(int id);
 }

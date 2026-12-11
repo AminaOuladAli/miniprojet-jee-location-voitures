@@ -3,13 +3,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><c:out value="${param.titre}"/> · Location de voitures</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="${pageContext.request.contextPath}/assets/css/style.css" rel="stylesheet">
+  <jsp:include page="/WEB-INF/views/fragments/tete.jsp">
+    <jsp:param name="titre" value="${param.titre}"/>
+  </jsp:include>
 </head>
 <body>
 <div class="app">
@@ -21,7 +17,13 @@
       <h1 class="h4 mb-0"><c:out value="${param.titre}"/></h1>
       <div class="app-utilisateur">
         <i class="bi bi-person-circle"></i>
-        <c:out value="${sessionScope.utilisateur.nomUtilisateur}" default="Invité"/>
+        <span><c:out value="${sessionScope.utilisateur.nomUtilisateur}"/></span>
+        <span class="badge text-bg-secondary"><c:out value="${sessionScope.utilisateur.role}"/></span>
+        <form method="post" action="${pageContext.request.contextPath}/app/logout" class="m-0">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-box-arrow-right"></i> Déconnexion
+          </button>
+        </form>
       </div>
     </header>
     <main class="app-page">
