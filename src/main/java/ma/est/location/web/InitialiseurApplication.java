@@ -31,11 +31,31 @@ public class InitialiseurApplication implements ServletContextListener {
 
         CategorieDao categorieDao = new CategorieDaoJdbc(sourceDeDonnees);
         CategorieService categorieService = new CategorieServiceImpl(categorieDao);
+        VehiculeDao vehiculeDao = new VehiculeDaoJdbc(sourceDeDonnees);
+        VehiculeService vehiculeService = new VehiculeServiceImpl(vehiculeDao, categorieService);
+        UtilisateurDao utilisateurDao = new UtilisateurDaoJdbc(sourceDeDonnees);
+        AuthentificationService authentificationService = new AuthentificationServiceImpl(utilisateurDao);
+        ClientDao clientDao = new ClientDaoJdbc(sourceDeDonnees);
+        ClientService clientService = new ClientServiceImpl(clientDao);
 
         Map<String, Commande> routes = new HashMap<>();
         routes.put("GET /", (requete, reponse) -> Commande.rediriger("/dashboard"));
         routes.put("GET /dashboard", (requete, reponse) -> "dashboard");
         routes.put("GET /categories", new CategorieListeCommande(categorieService));
+        routes.put("GET /categories/formulaire", new CategorieFormulaireCommande(categorieService));
+        routes.put("POST /categories/enregistrer", new CategorieEnregistrerCommande(categorieService));
+        routes.put("POST /categories/supprimer", new CategorieSupprimerCommande(categorieService));
+        routes.put("GET /login", new ConnexionAfficherCommande());
+        routes.put("POST /login", new ConnexionTraiterCommande(authentificationService));
+        routes.put("POST /logout", new DeconnexionCommande());
+        routes.put("GET /vehicules", new VehiculeListeCommande(vehiculeService, categorieService));
+        routes.put("GET /vehicules/formulaire", new VehiculeFormulaireCommande(vehiculeService, categorieService));
+        routes.put("POST /vehicules/enregistrer", new VehiculeEnregistrerCommande(vehiculeService, categorieService));
+        routes.put("POST /vehicules/supprimer", new VehiculeSupprimerCommande(vehiculeService));
+        routes.put("GET /clients", new ClientListeCommande(clientService));
+        routes.put("GET /clients/formulaire", new ClientFormulaireCommande(clientService));
+        routes.put("POST /clients/enregistrer", new ClientEnregistrerCommande(clientService));
+        routes.put("POST /clients/supprimer", new ClientSupprimerCommande(clientService));
 
         evenement.getServletContext().setAttribute(ATTRIBUT_ROUTES, routes);
         JOURNAL.info("Application initialisée : {} routes enregistrées", routes.size());
