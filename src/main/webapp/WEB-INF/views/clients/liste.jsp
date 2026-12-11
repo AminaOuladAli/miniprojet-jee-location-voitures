@@ -27,6 +27,8 @@
           <td><c:out value="${client.telephone}"/></td>
           <td><c:out value="${client.email}" default="—"/></td>
           <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" title="Fiche et historique"
+               href="${pageContext.request.contextPath}/app/clients/fiche?id=${client.id}"><i class="bi bi-eye"></i></a>
             <a class="btn btn-sm btn-outline-primary" title="Modifier"
                href="${pageContext.request.contextPath}/app/clients/formulaire?id=${client.id}"><i class="bi bi-pencil"></i></a>
             <c:if test="${admin}">
